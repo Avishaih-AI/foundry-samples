@@ -3,6 +3,7 @@ namespace HelloWorldA365.AgentLogic.ResponsesApi;
 using Azure.Core;
 using Azure.Identity;
 using HelloWorldA365.Models;
+using HelloWorldA365.Services;
 using Microsoft.Agents.A365.Notifications;
 using Microsoft.Agents.A365.Notifications.Models;
 using Microsoft.Agents.Builder;
@@ -25,6 +26,7 @@ public class ResponsesApiAgentLogicService : IAgentLogicService
     private readonly IConfiguration _configuration;
     private readonly string _accessToken;
     private readonly List<McpServerConfig> _mcpServers;
+    private readonly AgentTokenHelper _tokenHelper;
     private readonly HttpClient _httpClient;
 
     public ResponsesApiAgentLogicService(
@@ -32,13 +34,15 @@ public class ResponsesApiAgentLogicService : IAgentLogicService
         IConfiguration configuration,
         ILogger logger,
         string accessToken,
-        List<McpServerConfig> mcpServers)
+        List<McpServerConfig> mcpServers,
+        AgentTokenHelper tokenHelper)
     {
         _agentMetadata = agent ?? throw new ArgumentNullException(nameof(agent));
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _accessToken = accessToken;
         _mcpServers = mcpServers;
+        _tokenHelper = tokenHelper;
 
         _httpClient = new HttpClient();
     }
@@ -246,20 +250,34 @@ public class ResponsesApiAgentLogicService : IAgentLogicService
         var instructions = AgentInstructions.GetInstructions(_agentMetadata);
 
         // Build MCP tool definitions from discovered servers
-        var mcpTools = _mcpServers.Select(server => new
+        var mcpTools = new List<object>();
+        foreach (var server in _mcpServers)
         {
-            type = "mcp",
-            server_label = server.McpServerName,
-            server_url = server.Url,
-            server_description = $"MCP server: {server.McpServerName}",
-            require_approval = "never",
-            headers = new Dictionary<string, string>
+            var serverToken = _accessToken;
+            if (server.McpServerName.Equals("mcp_WorkIQ", StringComparison.OrdinalIgnoreCase))
             {
-                ["Authorization"] = $"Bearer {_accessToken}"
+                var workIqCredential = new AgentTokenCredential(_tokenHelper, _agentMetadata);
+                var workIqToken = await workIqCredential.GetTokenAsync(
+                    new TokenRequestContext([server.Scope]),
+                    CancellationToken.None);
+                serverToken = workIqToken.Token;
             }
-        }).ToArray<object>();
 
-        _logger.LogInformation("Invoking Responses API with {McpToolCount} MCP tool servers", mcpTools.Length);
+            mcpTools.Add(new
+            {
+                type = "mcp",
+                server_label = server.McpServerName,
+                server_url = server.Url,
+                server_description = $"MCP server: {server.McpServerName}",
+                require_approval = "never",
+                headers = new Dictionary<string, string>
+                {
+                    ["Authorization"] = $"Bearer {serverToken}"
+                }
+            });
+        }
+
+        _logger.LogInformation("Invoking Responses API with {McpToolCount} MCP tool servers", mcpTools.Count);
 
         // Load previous_response_id for conversation continuity
         var previousResponseId = LoadPreviousResponseId(conversationId);

@@ -33,6 +33,12 @@ $body = @{
     developerWebsiteUrl         = "https://azure.microsoft.com"
     privacyUrl                  = "https://privacy.microsoft.com"
     termsOfUseUrl               = "https://www.microsoft.com/legal/terms-of-use"
+    optionalPermissionScopes    = @(
+        @{
+            resourceAppId = "fdcc1f02-fc51-4226-8753-f668596af7f7"
+            scopes        = @("WorkIQAgent.Ask")
+        }
+    )
     useAgenticUserTemplate      = $true
     agenticUserTemplate         = @{
             Id                         = "digitalWorkerTemplate"

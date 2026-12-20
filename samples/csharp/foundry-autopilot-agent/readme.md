@@ -49,6 +49,7 @@ azd auth login --tenant-id <tenant-id>
 Before deploying, you can customize:
 - **Agent instructions:** [AgentInstructions.cs](./src/hello_world_a365_agent/AgentLogic/AgentInstructions.cs)
 - **MCP tools:** [ToolManifest.json](./src/hello_world_a365_agent/ToolingManifest.json) - [Learn more](https://learn.microsoft.com/en-us/microsoft-agent-365/tooling-servers-overview)
+- **Work IQ:** Microsoft 365 project and organizational context is available through `mcp_WorkIQ` with the `WorkIQAgent.Ask` delegated permission.
 
 #### Deploy
 

@@ -22,6 +22,7 @@ $agentCreationBody = @{
             "Connections__ServiceConnection__Settings__AuthorityEndpoint" = $authorityEndpoint
             "AzureOpenAIEndpoint"                                         = $azureOpenAIEndpoint
             "ModelDeployment"                                             = $modelDeployment
+            "AgentApplication__UserAuthorization__Handlers__agentic__Settings__Scopes" = "api://workiq.svc.cloud.microsoft/WorkIQAgent.Ask"
         }
         container_protocol_versions = @(
             @{

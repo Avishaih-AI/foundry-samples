@@ -36,7 +36,8 @@ public sealed class ResponsesApiAgentLogicServiceFactory(
             configuration,
             logger,
             accessToken.Token,
-            mcpServers);
+            mcpServers,
+            tokenHelper);
 
         return service;
     }
