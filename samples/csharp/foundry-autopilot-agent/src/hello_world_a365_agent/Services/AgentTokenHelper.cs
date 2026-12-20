@@ -42,6 +42,13 @@ public class AgentTokenHelper(ILogger<AgentTokenHelper> logger)
         catch (Exception ex)
         {
             logger.LogError(ex, "Error acquiring agentic user token");
+            if (ex is InvalidOperationException)
+            {
+                throw new InvalidOperationException(
+                    "Failed to acquire an agentic user token. Confirm tenant admin consent has been granted " +
+                    "for Agent 365 MCP and Work IQ (WorkIQAgent.Ask), then rerun azd provision.",
+                    ex);
+            }
             throw;
         }
     }

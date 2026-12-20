@@ -13,6 +13,9 @@ $agentGuid = $agentInfo.AgentGuid
 $blueprintClientId = $agentInfo.BlueprintClientId
 Write-Host "Agent GUID: $agentGuid, Blueprint Client Id: $blueprintClientId"
 
+Write-Host "===============Granting blueprint MCP and Work IQ consent==============="
+& "$PSScriptRoot/grant-blueprint-consents.ps1"
+
 Write-Host "===============Publishing digital worker==============="
 
 & "$PSScriptRoot/publish-digital-worker.ps1" -BlueprintClientId $blueprintClientId
