@@ -21,15 +21,15 @@ $agentPublishUrl = "$($AzureAIProjectEndpoint)/agents/$($AgentName)/microsoft365
 
 # Construct JSON body based on Microsoft365PublishRequest
 $body = @{
-    agentDisplayName            = $env:AGENT_NAME
+    agentDisplayName            = "David"
     # botServiceArmId             = "/subscriptions/$($env:SUBSCRIPTION_ID)/resourceGroups/$($env:RESOURCE_GROUP)/providers/Microsoft.BotService/botServices/$($env:AGENT_NAME)"
     publishAsAutopilot          = $true
     publishScope                = "Tenant"
     appVersion                  = "1.0.0"
     canRespondWithoutMention    = $true
-    shortDescription            = "Foundry A365 Agent deployed via Azure Developer CLI"
-    fullDescription             = "A Foundry A365 agent example that demonstrates integration with Microsoft 365 and Azure Cognitive Services."
-    developerName               = "Azure Developer"
+    shortDescription            = "David, your AI assistant in Microsoft 365"
+    fullDescription             = "David is an autopilot agent that helps the team with questions and tasks in Microsoft Teams and email."
+    developerName               = "Avishai Halabi"
     developerWebsiteUrl         = "https://azure.microsoft.com"
     privacyUrl                  = "https://privacy.microsoft.com"
     termsOfUseUrl               = "https://www.microsoft.com/legal/terms-of-use"
